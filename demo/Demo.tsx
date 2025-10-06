@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { StickToBottom, useStickToBottomContext } from '../src/StickToBottom';
-import { useFakeMessages } from './useFakeMessages';
+import { useState } from "react";
+import { StickToBottom, useStickToBottomContext } from "../src/StickToBottom";
+import { useFakeMessages } from "./useFakeMessages";
 
 function ScrollToBottom() {
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
@@ -37,7 +37,10 @@ function MessagesContent({ messages }: { messages: React.ReactNode[][] }) {
       </div>
 
       <div className="flex justify-center pt-4">
-        <button className="rounded bg-slate-600 text-white px-4 py-2" onClick={() => stopScroll()}>
+        <button
+          className="rounded bg-slate-600 text-white px-4 py-2"
+          onClick={() => stopScroll()}
+        >
           Stop Scroll
         </button>
       </div>
@@ -45,7 +48,15 @@ function MessagesContent({ messages }: { messages: React.ReactNode[][] }) {
   );
 }
 
-function Messages({ animation, speed }: { animation: ScrollBehavior; speed: number }) {
+function Messages({
+  animation,
+  speed,
+  disabled,
+}: {
+  animation: ScrollBehavior;
+  speed: number;
+  disabled: boolean;
+}) {
   const messages = useFakeMessages(speed);
 
   return (
@@ -55,7 +66,8 @@ function Messages({ animation, speed }: { animation: ScrollBehavior; speed: numb
       <StickToBottom
         className="h-[50vh] flex flex-col"
         resize={animation}
-        initial={animation === 'instant' ? 'instant' : { mass: 10 }}
+        initial={animation === "instant" ? "instant" : { mass: 10 }}
+        disabled={disabled}
       >
         <MessagesContent messages={messages} />
       </StickToBottom>
@@ -65,6 +77,7 @@ function Messages({ animation, speed }: { animation: ScrollBehavior; speed: numb
 
 export function Demo() {
   const [speed, setSpeed] = useState(0.2);
+  const [disabled, setDisabled] = useState(false);
 
   return (
     <div className="flex flex-col gap-10 p-10 items-center w-full">
@@ -78,14 +91,25 @@ export function Demo() {
         step={0.01}
       ></input>
 
+      <button
+        className="rounded bg-slate-600 text-white px-4 py-2"
+        onClick={() => setDisabled((prev) => !prev)}
+      >
+        {disabled ? "Enable" : "Disable"}
+      </button>
+
       <div className="flex gap-6 w-full max-w-screen-lg">
-        <Messages speed={speed} animation="smooth" />
-        <Messages speed={speed} animation="instant" />
+        <Messages speed={speed} animation="smooth" disabled={disabled} />
+        <Messages speed={speed} animation="instant" disabled={disabled} />
       </div>
     </div>
   );
 }
 
 function Message({ children }: { children: React.ReactNode }) {
-  return <div className="bg-gray-100 rounded-lg p-4 shadow-md break-words">{children}</div>;
+  return (
+    <div className="bg-gray-100 rounded-lg p-4 shadow-md break-words">
+      {children}
+    </div>
+  );
 }
